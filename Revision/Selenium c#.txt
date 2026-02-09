@@ -1,0 +1,1804 @@
+================================================================================
+                    SELENIUM C# COMPLETE COMMAND NOTES
+================================================================================
+
+================================================================================
+SECTION 1: SELENIUM SETUP & BASICS
+================================================================================
+
+WHAT IS SELENIUM?
+-----------------
+Selenium is an open-source automation testing framework used to automate web 
+browsers. It supports multiple programming languages including C#.
+
+SELENIUM COMPONENTS:
+--------------------
+1. Selenium WebDriver - Core component for browser automation
+2. Selenium Grid - For parallel test execution across machines
+3. Selenium IDE - Record and playback tool
+
+NUGET PACKAGES REQUIRED:
+-------------------------
+1. Selenium.WebDriver
+2. Selenium.Support
+3. Selenium.WebDriver.ChromeDriver (or Firefox/Edge driver)
+
+INSTALLATION COMMAND (Package Manager Console):
+------------------------------------------------
+Install-Package Selenium.WebDriver
+Install-Package Selenium.Support
+Install-Package Selenium.WebDriver.ChromeDriver
+
+
+BASIC SELENIUM SCRIPT STRUCTURE:
+---------------------------------
+using OpenQA.Selenium;
+using OpenQA.Selenium.Chrome;
+using OpenQA.Selenium.Support.UI;
+
+namespace SeleniumDemo
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            // Initialize WebDriver
+            IWebDriver driver = new ChromeDriver();
+            
+            // Navigate to URL
+            driver.Navigate().GoToUrl("https://www.example.com");
+            
+            // Perform actions
+            
+            // Close browser
+            driver.Quit();
+        }
+    }
+}
+
+
+================================================================================
+SECTION 2: WEBDRIVER INITIALIZATION
+================================================================================
+
+CHROME DRIVER:
+--------------
+IWebDriver driver = new ChromeDriver();
+
+// With ChromeOptions
+ChromeOptions options = new ChromeOptions();
+options.AddArgument("--start-maximized");
+options.AddArgument("--incognito");
+IWebDriver driver = new ChromeDriver(options);
+
+
+FIREFOX DRIVER:
+---------------
+IWebDriver driver = new FirefoxDriver();
+
+// With FirefoxOptions
+FirefoxOptions options = new FirefoxOptions();
+options.AddArgument("--private");
+IWebDriver driver = new FirefoxDriver(options);
+
+
+EDGE DRIVER:
+------------
+IWebDriver driver = new EdgeDriver();
+
+
+HEADLESS BROWSER (Chrome):
+--------------------------
+ChromeOptions options = new ChromeOptions();
+options.AddArgument("--headless");
+options.AddArgument("--disable-gpu");
+IWebDriver driver = new ChromeDriver(options);
+
+
+================================================================================
+SECTION 3: BROWSER NAVIGATION COMMANDS
+================================================================================
+
+NAVIGATE TO URL:
+----------------
+driver.Navigate().GoToUrl("https://www.example.com");
+// OR
+driver.Url = "https://www.example.com";
+
+Example:
+driver.Navigate().GoToUrl("https://www.google.com");
+
+
+BROWSER BACK:
+-------------
+driver.Navigate().Back();
+
+Example:
+driver.Navigate().GoToUrl("https://www.google.com");
+driver.Navigate().GoToUrl("https://www.facebook.com");
+driver.Navigate().Back(); // Goes back to Google
+
+
+BROWSER FORWARD:
+----------------
+driver.Navigate().Forward();
+
+Example:
+driver.Navigate().Back();
+driver.Navigate().Forward(); // Goes forward to Facebook
+
+
+REFRESH PAGE:
+-------------
+driver.Navigate().Refresh();
+
+Example:
+driver.Navigate().Refresh(); // Reloads current page
+
+
+GET CURRENT URL:
+----------------
+string currentUrl = driver.Url;
+Console.WriteLine("Current URL: " + currentUrl);
+
+Example:
+driver.Navigate().GoToUrl("https://www.example.com");
+string url = driver.Url;
+Console.WriteLine(url); // Prints: https://www.example.com
+
+
+GET PAGE TITLE:
+---------------
+string pageTitle = driver.Title;
+Console.WriteLine("Page Title: " + pageTitle);
+
+Example:
+driver.Navigate().GoToUrl("https://www.google.com");
+string title = driver.Title;
+Console.WriteLine(title); // Prints: Google
+
+
+GET PAGE SOURCE:
+----------------
+string pageSource = driver.PageSource;
+Console.WriteLine(pageSource);
+
+Example:
+string htmlSource = driver.PageSource;
+Console.WriteLine(htmlSource); // Prints entire HTML
+
+
+================================================================================
+SECTION 4: LOCATOR STRATEGIES
+================================================================================
+
+FIND ELEMENT BY ID:
+-------------------
+IWebElement element = driver.FindElement(By.Id("username"));
+
+Example:
+<input id="username" type="text" />
+
+IWebElement usernameField = driver.FindElement(By.Id("username"));
+usernameField.SendKeys("john.doe");
+
+
+FIND ELEMENT BY NAME:
+---------------------
+IWebElement element = driver.FindElement(By.Name("email"));
+
+Example:
+<input name="email" type="text" />
+
+IWebElement emailField = driver.FindElement(By.Name("email"));
+emailField.SendKeys("john@example.com");
+
+
+FIND ELEMENT BY CLASS NAME:
+---------------------------
+IWebElement element = driver.FindElement(By.ClassName("btn-primary"));
+
+Example:
+<button class="btn btn-primary">Submit</button>
+
+IWebElement submitBtn = driver.FindElement(By.ClassName("btn-primary"));
+submitBtn.Click();
+
+
+FIND ELEMENT BY TAG NAME:
+-------------------------
+IWebElement element = driver.FindElement(By.TagName("h1"));
+
+Example:
+<h1>Welcome to Homepage</h1>
+
+IWebElement heading = driver.FindElement(By.TagName("h1"));
+string text = heading.Text;
+Console.WriteLine(text); // Prints: Welcome to Homepage
+
+
+FIND ELEMENT BY LINK TEXT:
+--------------------------
+IWebElement element = driver.FindElement(By.LinkText("Click Here"));
+
+Example:
+<a href="/about">Click Here</a>
+
+IWebElement link = driver.FindElement(By.LinkText("Click Here"));
+link.Click();
+
+
+FIND ELEMENT BY PARTIAL LINK TEXT:
+-----------------------------------
+IWebElement element = driver.FindElement(By.PartialLinkText("Click"));
+
+Example:
+<a href="/about">Click Here For More Info</a>
+
+IWebElement link = driver.FindElement(By.PartialLinkText("Click"));
+link.Click();
+
+
+FIND ELEMENT BY CSS SELECTOR:
+------------------------------
+IWebElement element = driver.FindElement(By.CssSelector("input[type='submit']"));
+
+Examples:
+
+// By ID
+IWebElement elem = driver.FindElement(By.CssSelector("#username"));
+
+// By Class
+IWebElement elem = driver.FindElement(By.CssSelector(".btn-primary"));
+
+// By Attribute
+IWebElement elem = driver.FindElement(By.CssSelector("input[name='email']"));
+
+// By Tag and Class
+IWebElement elem = driver.FindElement(By.CssSelector("button.submit-btn"));
+
+// Child Selector
+IWebElement elem = driver.FindElement(By.CssSelector("div > input"));
+
+
+FIND ELEMENT BY XPATH:
+----------------------
+IWebElement element = driver.FindElement(By.XPath("//input[@id='username']"));
+
+Examples:
+
+// Absolute XPath
+IWebElement elem = driver.FindElement(By.XPath("/html/body/div/form/input"));
+
+// Relative XPath (Recommended)
+IWebElement elem = driver.FindElement(By.XPath("//input[@id='username']"));
+
+// XPath with Text
+IWebElement elem = driver.FindElement(By.XPath("//button[text()='Submit']"));
+
+// XPath with Contains
+IWebElement elem = driver.FindElement(By.XPath("//input[contains(@id,'user')]"));
+
+// XPath with Multiple Attributes
+IWebElement elem = driver.FindElement(By.XPath("//input[@type='text' and @name='email']"));
+
+// XPath with Starts-With
+IWebElement elem = driver.FindElement(By.XPath("//input[starts-with(@id,'user')]"));
+
+// XPath Axes - Following
+IWebElement elem = driver.FindElement(By.XPath("//label[@id='userlbl']//following::input"));
+
+// XPath Axes - Preceding
+IWebElement elem = driver.FindElement(By.XPath("//input[@id='submit']//preceding::input"));
+
+// XPath Axes - Parent
+IWebElement elem = driver.FindElement(By.XPath("//input[@id='username']//parent::div"));
+
+// XPath Axes - Child
+IWebElement elem = driver.FindElement(By.XPath("//div[@id='form']//child::input"));
+
+
+FIND MULTIPLE ELEMENTS:
+-----------------------
+IList<IWebElement> elements = driver.FindElements(By.ClassName("list-item"));
+
+Example:
+<ul>
+    <li class="list-item">Item 1</li>
+    <li class="list-item">Item 2</li>
+    <li class="list-item">Item 3</li>
+</ul>
+
+IList<IWebElement> items = driver.FindElements(By.ClassName("list-item"));
+Console.WriteLine("Total items: " + items.Count); // Prints: 3
+
+foreach(IWebElement item in items)
+{
+    Console.WriteLine(item.Text);
+}
+
+
+================================================================================
+SECTION 5: WEB ELEMENT INTERACTION COMMANDS
+================================================================================
+
+SEND KEYS (Type Text):
+----------------------
+element.SendKeys("text to type");
+
+Example:
+IWebElement searchBox = driver.FindElement(By.Name("q"));
+searchBox.SendKeys("Selenium C#");
+
+
+CLEAR TEXT:
+-----------
+element.Clear();
+
+Example:
+IWebElement textBox = driver.FindElement(By.Id("username"));
+textBox.Clear(); // Clears existing text
+textBox.SendKeys("newtext");
+
+
+CLICK:
+------
+element.Click();
+
+Example:
+IWebElement submitBtn = driver.FindElement(By.Id("submit"));
+submitBtn.Click();
+
+
+SUBMIT FORM:
+------------
+element.Submit();
+
+Example:
+IWebElement form = driver.FindElement(By.Id("loginForm"));
+form.Submit(); // Submits the form
+
+
+GET TEXT:
+---------
+string text = element.Text;
+
+Example:
+IWebElement heading = driver.FindElement(By.TagName("h1"));
+string headingText = heading.Text;
+Console.WriteLine(headingText);
+
+
+GET ATTRIBUTE VALUE:
+--------------------
+string attributeValue = element.GetAttribute("attributeName");
+
+Example:
+<input id="username" placeholder="Enter username" value="john">
+
+IWebElement input = driver.FindElement(By.Id("username"));
+string placeholder = input.GetAttribute("placeholder");
+string value = input.GetAttribute("value");
+Console.WriteLine(placeholder); // Prints: Enter username
+Console.WriteLine(value); // Prints: john
+
+
+GET CSS VALUE:
+--------------
+string cssValue = element.GetCssValue("propertyName");
+
+Example:
+IWebElement button = driver.FindElement(By.Id("submit"));
+string color = button.GetCssValue("color");
+string fontSize = button.GetCssValue("font-size");
+Console.WriteLine("Color: " + color);
+Console.WriteLine("Font Size: " + fontSize);
+
+
+GET TAG NAME:
+-------------
+string tagName = element.TagName;
+
+Example:
+IWebElement element = driver.FindElement(By.Id("heading"));
+string tag = element.TagName;
+Console.WriteLine(tag); // Prints: h1 or div etc.
+
+
+CHECK IF ELEMENT IS DISPLAYED:
+------------------------------
+bool isDisplayed = element.Displayed;
+
+Example:
+IWebElement element = driver.FindElement(By.Id("hiddenDiv"));
+if(element.Displayed)
+{
+    Console.WriteLine("Element is visible");
+}
+else
+{
+    Console.WriteLine("Element is hidden");
+}
+
+
+CHECK IF ELEMENT IS ENABLED:
+-----------------------------
+bool isEnabled = element.Enabled;
+
+Example:
+IWebElement submitBtn = driver.FindElement(By.Id("submit"));
+if(submitBtn.Enabled)
+{
+    submitBtn.Click();
+}
+else
+{
+    Console.WriteLine("Button is disabled");
+}
+
+
+CHECK IF ELEMENT IS SELECTED:
+------------------------------
+bool isSelected = element.Selected;
+
+Example:
+<input type="checkbox" id="terms" />
+
+IWebElement checkbox = driver.FindElement(By.Id("terms"));
+if(!checkbox.Selected)
+{
+    checkbox.Click(); // Check the checkbox
+}
+
+
+GET SIZE OF ELEMENT:
+--------------------
+System.Drawing.Size size = element.Size;
+
+Example:
+IWebElement logo = driver.FindElement(By.Id("logo"));
+System.Drawing.Size logoSize = logo.Size;
+Console.WriteLine("Width: " + logoSize.Width);
+Console.WriteLine("Height: " + logoSize.Height);
+
+
+GET LOCATION OF ELEMENT:
+------------------------
+System.Drawing.Point location = element.Location;
+
+Example:
+IWebElement button = driver.FindElement(By.Id("submit"));
+System.Drawing.Point btnLocation = button.Location;
+Console.WriteLine("X: " + btnLocation.X);
+Console.WriteLine("Y: " + btnLocation.Y);
+
+
+================================================================================
+SECTION 6: DROPDOWN HANDLING
+================================================================================
+
+SELECT DROPDOWN BY VISIBLE TEXT:
+---------------------------------
+SelectElement select = new SelectElement(element);
+select.SelectByText("Option Text");
+
+Example:
+<select id="country">
+    <option value="us">United States</option>
+    <option value="uk">United Kingdom</option>
+    <option value="in">India</option>
+</select>
+
+IWebElement dropdown = driver.FindElement(By.Id("country"));
+SelectElement select = new SelectElement(dropdown);
+select.SelectByText("India");
+
+
+SELECT DROPDOWN BY VALUE:
+--------------------------
+SelectElement select = new SelectElement(element);
+select.SelectByValue("value");
+
+Example:
+IWebElement dropdown = driver.FindElement(By.Id("country"));
+SelectElement select = new SelectElement(dropdown);
+select.SelectByValue("in"); // Selects India
+
+
+SELECT DROPDOWN BY INDEX:
+--------------------------
+SelectElement select = new SelectElement(element);
+select.SelectByIndex(2);
+
+Example:
+IWebElement dropdown = driver.FindElement(By.Id("country"));
+SelectElement select = new SelectElement(dropdown);
+select.SelectByIndex(0); // Selects first option (United States)
+
+
+GET SELECTED OPTION:
+--------------------
+SelectElement select = new SelectElement(element);
+IWebElement selectedOption = select.SelectedOption;
+string text = selectedOption.Text;
+
+Example:
+IWebElement dropdown = driver.FindElement(By.Id("country"));
+SelectElement select = new SelectElement(dropdown);
+IWebElement selected = select.SelectedOption;
+Console.WriteLine("Selected: " + selected.Text);
+
+
+GET ALL OPTIONS:
+----------------
+SelectElement select = new SelectElement(element);
+IList<IWebElement> allOptions = select.Options;
+
+Example:
+IWebElement dropdown = driver.FindElement(By.Id("country"));
+SelectElement select = new SelectElement(dropdown);
+IList<IWebElement> options = select.Options;
+
+foreach(IWebElement option in options)
+{
+    Console.WriteLine(option.Text);
+}
+
+
+DESELECT OPTIONS (Multi-Select Dropdown):
+------------------------------------------
+SelectElement select = new SelectElement(element);
+select.DeselectAll();
+select.DeselectByText("Option Text");
+select.DeselectByValue("value");
+select.DeselectByIndex(0);
+
+Example:
+<select id="skills" multiple>
+    <option value="java">Java</option>
+    <option value="python">Python</option>
+    <option value="csharp">C#</option>
+</select>
+
+IWebElement dropdown = driver.FindElement(By.Id("skills"));
+SelectElement select = new SelectElement(dropdown);
+select.SelectByValue("java");
+select.SelectByValue("python");
+// Deselect
+select.DeselectByValue("java");
+
+
+CHECK IF MULTI-SELECT:
+----------------------
+SelectElement select = new SelectElement(element);
+bool isMultiple = select.IsMultiple;
+
+Example:
+IWebElement dropdown = driver.FindElement(By.Id("skills"));
+SelectElement select = new SelectElement(dropdown);
+if(select.IsMultiple)
+{
+    Console.WriteLine("This is a multi-select dropdown");
+}
+
+
+================================================================================
+SECTION 7: ALERT HANDLING
+================================================================================
+
+SWITCH TO ALERT:
+----------------
+IAlert alert = driver.SwitchTo().Alert();
+
+Example:
+IAlert alert = driver.SwitchTo().Alert();
+
+
+ACCEPT ALERT (Click OK):
+------------------------
+alert.Accept();
+
+Example:
+IWebElement alertBtn = driver.FindElement(By.Id("alertButton"));
+alertBtn.Click(); // Triggers alert
+
+IAlert alert = driver.SwitchTo().Alert();
+alert.Accept(); // Clicks OK
+
+
+DISMISS ALERT (Click Cancel):
+------------------------------
+alert.Dismiss();
+
+Example:
+IWebElement confirmBtn = driver.FindElement(By.Id("confirmButton"));
+confirmBtn.Click(); // Triggers confirmation
+
+IAlert alert = driver.SwitchTo().Alert();
+alert.Dismiss(); // Clicks Cancel
+
+
+GET ALERT TEXT:
+---------------
+string alertText = alert.Text;
+
+Example:
+IAlert alert = driver.SwitchTo().Alert();
+string message = alert.Text;
+Console.WriteLine("Alert says: " + message);
+alert.Accept();
+
+
+SEND TEXT TO ALERT (Prompt):
+-----------------------------
+alert.SendKeys("text");
+
+Example:
+IWebElement promptBtn = driver.FindElement(By.Id("promptButton"));
+promptBtn.Click(); // Triggers prompt
+
+IAlert alert = driver.SwitchTo().Alert();
+alert.SendKeys("John Doe");
+alert.Accept();
+
+
+================================================================================
+SECTION 8: FRAME HANDLING
+================================================================================
+
+SWITCH TO FRAME BY INDEX:
+--------------------------
+driver.SwitchTo().Frame(0);
+
+Example:
+driver.SwitchTo().Frame(0); // Switch to first frame
+IWebElement element = driver.FindElement(By.Id("elementInFrame"));
+element.Click();
+
+
+SWITCH TO FRAME BY NAME OR ID:
+-------------------------------
+driver.SwitchTo().Frame("frameName");
+
+Example:
+<iframe id="myFrame" name="frameContent"></iframe>
+
+driver.SwitchTo().Frame("myFrame");
+// OR
+driver.SwitchTo().Frame("frameContent");
+
+
+SWITCH TO FRAME BY WEB ELEMENT:
+--------------------------------
+IWebElement frameElement = driver.FindElement(By.Id("frameId"));
+driver.SwitchTo().Frame(frameElement);
+
+Example:
+IWebElement frame = driver.FindElement(By.Id("myFrame"));
+driver.SwitchTo().Frame(frame);
+IWebElement button = driver.FindElement(By.Id("btnInsideFrame"));
+button.Click();
+
+
+SWITCH TO PARENT FRAME:
+-----------------------
+driver.SwitchTo().ParentFrame();
+
+Example:
+driver.SwitchTo().Frame("childFrame");
+// Perform actions in child frame
+driver.SwitchTo().ParentFrame(); // Goes back to parent
+
+
+SWITCH TO DEFAULT CONTENT:
+--------------------------
+driver.SwitchTo().DefaultContent();
+
+Example:
+driver.SwitchTo().Frame("myFrame");
+// Perform actions
+driver.SwitchTo().DefaultContent(); // Goes back to main page
+
+
+================================================================================
+SECTION 9: WINDOW HANDLING
+================================================================================
+
+GET CURRENT WINDOW HANDLE:
+--------------------------
+string currentWindow = driver.CurrentWindowHandle;
+
+Example:
+string mainWindow = driver.CurrentWindowHandle;
+Console.WriteLine("Main Window Handle: " + mainWindow);
+
+
+GET ALL WINDOW HANDLES:
+-----------------------
+IList<string> windowHandles = driver.WindowHandles;
+
+Example:
+IList<string> allWindows = driver.WindowHandles;
+Console.WriteLine("Total Windows: " + allWindows.Count);
+
+
+SWITCH TO WINDOW:
+-----------------
+driver.SwitchTo().Window(windowHandle);
+
+Example:
+// Click link that opens new window
+IWebElement link = driver.FindElement(By.LinkText("Open New Window"));
+link.Click();
+
+// Get all window handles
+IList<string> windows = driver.WindowHandles;
+
+// Switch to new window
+foreach(string window in windows)
+{
+    driver.SwitchTo().Window(window);
+    if(driver.Title.Contains("New Window"))
+    {
+        // Perform actions in new window
+        break;
+    }
+}
+
+
+SWITCH BETWEEN WINDOWS:
+-----------------------
+Example:
+string mainWindow = driver.CurrentWindowHandle;
+
+// Open new window
+driver.FindElement(By.Id("newWindowBtn")).Click();
+
+// Switch to new window
+foreach(string window in driver.WindowHandles)
+{
+    if(window != mainWindow)
+    {
+        driver.SwitchTo().Window(window);
+        Console.WriteLine("New Window Title: " + driver.Title);
+        driver.Close(); // Close new window
+        break;
+    }
+}
+
+// Switch back to main window
+driver.SwitchTo().Window(mainWindow);
+
+
+CLOSE CURRENT WINDOW:
+---------------------
+driver.Close();
+
+Example:
+driver.Close(); // Closes current window/tab
+
+
+QUIT ALL WINDOWS:
+-----------------
+driver.Quit();
+
+Example:
+driver.Quit(); // Closes all windows and ends session
+
+
+================================================================================
+SECTION 10: WAITS
+================================================================================
+
+IMPLICIT WAIT:
+--------------
+driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(10);
+
+Example:
+IWebDriver driver = new ChromeDriver();
+driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(10);
+driver.Navigate().GoToUrl("https://www.example.com");
+// Selenium will wait up to 10 seconds for elements to appear
+
+
+EXPLICIT WAIT:
+--------------
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+IWebElement element = wait.Until(ExpectedConditions.ElementIsVisible(By.Id("element")));
+
+Example:
+using OpenQA.Selenium.Support.UI;
+
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+IWebElement element = wait.Until(ExpectedConditions.ElementIsVisible(By.Id("username")));
+element.SendKeys("john.doe");
+
+
+WAIT UNTIL ELEMENT IS CLICKABLE:
+---------------------------------
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+IWebElement element = wait.Until(ExpectedConditions.ElementToBeClickable(By.Id("submit")));
+element.Click();
+
+Example:
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
+IWebElement button = wait.Until(ExpectedConditions.ElementToBeClickable(By.Id("submitBtn")));
+button.Click();
+
+
+WAIT UNTIL ELEMENT EXISTS:
+--------------------------
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+IWebElement element = wait.Until(ExpectedConditions.ElementExists(By.Id("element")));
+
+Example:
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+IWebElement element = wait.Until(ExpectedConditions.ElementExists(By.XPath("//div[@id='result']")));
+Console.WriteLine(element.Text);
+
+
+WAIT FOR TITLE CONTAINS:
+------------------------
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+wait.Until(ExpectedConditions.TitleContains("Expected Title"));
+
+Example:
+driver.Navigate().GoToUrl("https://www.google.com");
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+wait.Until(ExpectedConditions.TitleContains("Google"));
+
+
+WAIT FOR URL CONTAINS:
+----------------------
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+wait.Until(ExpectedConditions.UrlContains("expected-url"));
+
+Example:
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+wait.Until(ExpectedConditions.UrlContains("dashboard"));
+
+
+WAIT FOR ALERT PRESENT:
+-----------------------
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+IAlert alert = wait.Until(ExpectedConditions.AlertIsPresent());
+
+Example:
+driver.FindElement(By.Id("alertBtn")).Click();
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+IAlert alert = wait.Until(ExpectedConditions.AlertIsPresent());
+alert.Accept();
+
+
+FLUENT WAIT:
+------------
+DefaultWait<IWebDriver> fluentWait = new DefaultWait<IWebDriver>(driver);
+fluentWait.Timeout = TimeSpan.FromSeconds(30);
+fluentWait.PollingInterval = TimeSpan.FromMilliseconds(500);
+fluentWait.IgnoreExceptionTypes(typeof(NoSuchElementException));
+
+IWebElement element = fluentWait.Until(d => d.FindElement(By.Id("element")));
+
+Example:
+DefaultWait<IWebDriver> wait = new DefaultWait<IWebDriver>(driver);
+wait.Timeout = TimeSpan.FromSeconds(30);
+wait.PollingInterval = TimeSpan.FromMilliseconds(250);
+wait.IgnoreExceptionTypes(typeof(NoSuchElementException));
+
+IWebElement searchBox = wait.Until(d => {
+    return d.FindElement(By.Name("q"));
+});
+searchBox.SendKeys("Selenium");
+
+
+THREAD SLEEP (Not Recommended):
+--------------------------------
+System.Threading.Thread.Sleep(5000); // Sleep for 5 seconds
+
+Example:
+driver.FindElement(By.Id("loadBtn")).Click();
+System.Threading.Thread.Sleep(3000); // Wait 3 seconds
+IWebElement result = driver.FindElement(By.Id("result"));
+
+
+================================================================================
+SECTION 11: ACTIONS CLASS (ADVANCED INTERACTIONS)
+================================================================================
+
+MOUSE HOVER:
+------------
+Actions actions = new Actions(driver);
+actions.MoveToElement(element).Perform();
+
+Example:
+IWebElement menu = driver.FindElement(By.Id("mainMenu"));
+Actions actions = new Actions(driver);
+actions.MoveToElement(menu).Perform();
+
+IWebElement subMenu = driver.FindElement(By.Id("subMenu"));
+subMenu.Click();
+
+
+RIGHT CLICK (Context Click):
+-----------------------------
+Actions actions = new Actions(driver);
+actions.ContextClick(element).Perform();
+
+Example:
+IWebElement element = driver.FindElement(By.Id("rightClickBtn"));
+Actions actions = new Actions(driver);
+actions.ContextClick(element).Perform();
+
+
+DOUBLE CLICK:
+-------------
+Actions actions = new Actions(driver);
+actions.DoubleClick(element).Perform();
+
+Example:
+IWebElement element = driver.FindElement(By.Id("doubleClickBtn"));
+Actions actions = new Actions(driver);
+actions.DoubleClick(element).Perform();
+
+
+DRAG AND DROP:
+--------------
+Actions actions = new Actions(driver);
+actions.DragAndDrop(sourceElement, targetElement).Perform();
+
+Example:
+IWebElement source = driver.FindElement(By.Id("draggable"));
+IWebElement target = driver.FindElement(By.Id("droppable"));
+Actions actions = new Actions(driver);
+actions.DragAndDrop(source, target).Perform();
+
+
+DRAG AND DROP BY OFFSET:
+-------------------------
+Actions actions = new Actions(driver);
+actions.DragAndDropToOffset(element, xOffset, yOffset).Perform();
+
+Example:
+IWebElement slider = driver.FindElement(By.Id("slider"));
+Actions actions = new Actions(driver);
+actions.DragAndDropToOffset(slider, 100, 0).Perform(); // Move 100px right
+
+
+CLICK AND HOLD:
+---------------
+Actions actions = new Actions(driver);
+actions.ClickAndHold(element).Perform();
+
+Example:
+IWebElement element = driver.FindElement(By.Id("holdBtn"));
+Actions actions = new Actions(driver);
+actions.ClickAndHold(element).Perform();
+System.Threading.Thread.Sleep(2000);
+actions.Release(element).Perform();
+
+
+RELEASE:
+--------
+Actions actions = new Actions(driver);
+actions.Release(element).Perform();
+
+Example:
+Actions actions = new Actions(driver);
+IWebElement element = driver.FindElement(By.Id("draggable"));
+actions.ClickAndHold(element).Perform();
+actions.MoveByOffset(100, 0).Perform();
+actions.Release().Perform();
+
+
+SEND KEYS USING ACTIONS:
+-------------------------
+Actions actions = new Actions(driver);
+actions.SendKeys(element, "text").Perform();
+
+Example:
+IWebElement searchBox = driver.FindElement(By.Name("q"));
+Actions actions = new Actions(driver);
+actions.SendKeys(searchBox, "Selenium").Perform();
+
+
+KEY DOWN:
+---------
+Actions actions = new Actions(driver);
+actions.KeyDown(Keys.Control).Perform();
+
+Example:
+// Select all text (Ctrl+A)
+IWebElement textBox = driver.FindElement(By.Id("editor"));
+Actions actions = new Actions(driver);
+actions.Click(textBox)
+       .KeyDown(Keys.Control)
+       .SendKeys("a")
+       .KeyUp(Keys.Control)
+       .Perform();
+
+
+KEY UP:
+-------
+Actions actions = new Actions(driver);
+actions.KeyUp(Keys.Control).Perform();
+
+Example:
+Actions actions = new Actions(driver);
+actions.KeyDown(Keys.Shift)
+       .SendKeys("hello")
+       .KeyUp(Keys.Shift)
+       .Perform(); // Types "HELLO"
+
+
+COMPOSITE ACTIONS:
+------------------
+Actions actions = new Actions(driver);
+actions.MoveToElement(element1)
+       .Click()
+       .MoveToElement(element2)
+       .Click()
+       .Perform();
+
+Example:
+IWebElement menu = driver.FindElement(By.Id("menu"));
+IWebElement subMenu = driver.FindElement(By.Id("submenu"));
+
+Actions actions = new Actions(driver);
+actions.MoveToElement(menu)
+       .Pause(TimeSpan.FromSeconds(1))
+       .MoveToElement(subMenu)
+       .Click()
+       .Perform();
+
+
+================================================================================
+SECTION 12: JAVASCRIPT EXECUTOR
+================================================================================
+
+EXECUTE JAVASCRIPT:
+-------------------
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("javascript code here");
+
+Example:
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("alert('Hello from Selenium');");
+
+
+CLICK USING JAVASCRIPT:
+-----------------------
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("arguments[0].click();", element);
+
+Example:
+IWebElement button = driver.FindElement(By.Id("hiddenBtn"));
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("arguments[0].click();", button);
+
+
+SEND KEYS USING JAVASCRIPT:
+----------------------------
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("arguments[0].value='text';", element);
+
+Example:
+IWebElement textBox = driver.FindElement(By.Id("username"));
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("arguments[0].value='john.doe';", textBox);
+
+
+SCROLL TO ELEMENT:
+------------------
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("arguments[0].scrollIntoView(true);", element);
+
+Example:
+IWebElement footer = driver.FindElement(By.Id("footer"));
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("arguments[0].scrollIntoView(true);", footer);
+
+
+SCROLL TO BOTTOM:
+-----------------
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("window.scrollTo(0, document.body.scrollHeight);");
+
+Example:
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("window.scrollTo(0, document.body.scrollHeight);");
+
+
+SCROLL BY PIXELS:
+-----------------
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("window.scrollBy(0, 500);"); // Scroll down 500px
+
+Example:
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("window.scrollBy(0, 1000);"); // Scroll down 1000px
+
+
+GET ELEMENT ATTRIBUTE USING JS:
+--------------------------------
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+string value = (string)js.ExecuteScript("return arguments[0].getAttribute('value');", element);
+
+Example
+<function_calls>
+<invoke name="artifacts">
+<parameter name="command">update</parameter>
+<parameter name="id">selenium_csharp_notes</parameter>
+<parameter name="old_str">GET ELEMENT ATTRIBUTE USING JS:
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+string value = (string)js.ExecuteScript("return arguments[0].getAttribute('value');", element);
+Example</parameter>
+<parameter name="new_str">GET ELEMENT ATTRIBUTE USING JS:
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+string value = (string)js.ExecuteScript("return arguments[0].getAttribute('value');", element);
+Example:
+IWebElement input = driver.FindElement(By.Id("username"));
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+string value = (string)js.ExecuteScript("return arguments[0].value;", input);
+Console.WriteLine(value);
+HIGHLIGHT ELEMENT:
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("arguments[0].style.border='3px solid red'", element);
+Example:
+IWebElement element = driver.FindElement(By.Id("submit"));
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("arguments[0].style.border='3px solid red'", element);
+GET PAGE TITLE USING JS:
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+string title = (string)js.ExecuteScript("return document.title;");
+Example:
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+string pageTitle = (string)js.ExecuteScript("return document.title;");
+Console.WriteLine("Page Title: " + pageTitle);
+REFRESH PAGE USING JS:
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("location.reload();");
+Example:
+IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+js.ExecuteScript("location.reload();");
+================================================================================
+SECTION 13: SCREENSHOT CAPTURE
+TAKE SCREENSHOT:
+Screenshot screenshot = ((ITakesScreenshot)driver).GetScreenshot();
+screenshot.SaveAsFile("screenshot.png", ScreenshotImageFormat.Png);
+Example:
+Screenshot ss = ((ITakesScreenshot)driver).GetScreenshot();
+ss.SaveAsFile("C:\Screenshots\homepage.png", ScreenshotImageFormat.Png);
+Console.WriteLine("Screenshot saved");
+TAKE SCREENSHOT ON FAILURE:
+try
+{
+// Test code
+driver.FindElement(By.Id("nonExistent")).Click();
+}
+catch(Exception e)
+{
+Screenshot ss = ((ITakesScreenshot)driver).GetScreenshot();
+ss.SaveAsFile("C:\Screenshots\error.png", ScreenshotImageFormat.Png);
+Console.WriteLine("Error: " + e.Message);
+}
+ELEMENT SCREENSHOT (Selenium 4+):
+IWebElement element = driver.FindElement(By.Id("logo"));
+Screenshot elementSS = ((ITakesScreenshot)element).GetScreenshot();
+elementSS.SaveAsFile("element.png", ScreenshotImageFormat.Png);
+Example:
+IWebElement logo = driver.FindElement(By.Id("companyLogo"));
+Screenshot logoSS = ((ITakesScreenshot)logo).GetScreenshot();
+logoSS.SaveAsFile("C:\Screenshots\logo.png", ScreenshotImageFormat.Png);
+================================================================================
+SECTION 14: COOKIE MANAGEMENT
+ADD COOKIE:
+Cookie cookie = new Cookie("name", "value");
+driver.Manage().Cookies.AddCookie(cookie);
+Example:
+Cookie sessionCookie = new Cookie("sessionId", "abc123xyz");
+driver.Manage().Cookies.AddCookie(sessionCookie);
+GET COOKIE BY NAME:
+Cookie cookie = driver.Manage().Cookies.GetCookieNamed("cookieName");
+Example:
+Cookie myCookie = driver.Manage().Cookies.GetCookieNamed("sessionId");
+if(myCookie != null)
+{
+Console.WriteLine("Cookie Value: " + myCookie.Value);
+}
+GET ALL COOKIES:
+var allCookies = driver.Manage().Cookies.AllCookies;
+Example:
+var cookies = driver.Manage().Cookies.AllCookies;
+foreach(Cookie cookie in cookies)
+{
+Console.WriteLine("Name: " + cookie.Name + ", Value: " + cookie.Value);
+}
+DELETE COOKIE BY NAME:
+driver.Manage().Cookies.DeleteCookieNamed("cookieName");
+Example:
+driver.Manage().Cookies.DeleteCookieNamed("sessionId");
+DELETE ALL COOKIES:
+driver.Manage().Cookies.DeleteAllCookies();
+Example:
+driver.Manage().Cookies.DeleteAllCookies();
+Console.WriteLine("All cookies deleted");
+================================================================================
+SECTION 15: BROWSER WINDOW MANAGEMENT
+MAXIMIZE WINDOW:
+driver.Manage().Window.Maximize();
+Example:
+IWebDriver driver = new ChromeDriver();
+driver.Manage().Window.Maximize();
+driver.Navigate().GoToUrl("https://www.example.com");
+MINIMIZE WINDOW (Selenium 4+):
+driver.Manage().Window.Minimize();
+Example:
+driver.Manage().Window.Minimize();
+FULLSCREEN WINDOW:
+driver.Manage().Window.FullScreen();
+Example:
+driver.Manage().Window.FullScreen();
+SET WINDOW SIZE:
+driver.Manage().Window.Size = new System.Drawing.Size(1024, 768);
+Example:
+driver.Manage().Window.Size = new System.Drawing.Size(1920, 1080);
+GET WINDOW SIZE:
+System.Drawing.Size windowSize = driver.Manage().Window.Size;
+Example:
+System.Drawing.Size size = driver.Manage().Window.Size;
+Console.WriteLine("Width: " + size.Width);
+Console.WriteLine("Height: " + size.Height);
+SET WINDOW POSITION:
+driver.Manage().Window.Position = new System.Drawing.Point(0, 0);
+Example:
+driver.Manage().Window.Position = new System.Drawing.Point(100, 100);
+GET WINDOW POSITION:
+System.Drawing.Point position = driver.Manage().Window.Position;
+Example:
+System.Drawing.Point pos = driver.Manage().Window.Position;
+Console.WriteLine("X: " + pos.X);
+Console.WriteLine("Y: " + pos.Y);
+================================================================================
+SECTION 16: FILE UPLOAD
+FILE UPLOAD USING SENDKEYS:
+IWebElement uploadElement = driver.FindElement(By.Id("fileUpload"));
+uploadElement.SendKeys("C:\path\to\file.txt");
+Example:
+<input type="file" id="fileUpload" />
+IWebElement fileInput = driver.FindElement(By.Id("fileUpload"));
+fileInput.SendKeys("C:\Documents\resume.pdf");
+IWebElement submitBtn = driver.FindElement(By.Id("uploadBtn"));
+submitBtn.Click();
+MULTIPLE FILE UPLOAD:
+IWebElement uploadElement = driver.FindElement(By.Id("fileUpload"));
+uploadElement.SendKeys("C:\file1.txt\nC:\file2.txt");
+Example:
+IWebElement fileInput = driver.FindElement(By.Id("multiFileUpload"));
+fileInput.SendKeys("C:\Documents\file1.pdf\nC:\Documents\file2.pdf");
+================================================================================
+SECTION 17: KEYBOARD ACTIONS
+PRESS ENTER:
+element.SendKeys(Keys.Enter);
+Example:
+IWebElement searchBox = driver.FindElement(By.Name("q"));
+searchBox.SendKeys("Selenium C#");
+searchBox.SendKeys(Keys.Enter);
+PRESS TAB:
+element.SendKeys(Keys.Tab);
+Example:
+IWebElement username = driver.FindElement(By.Id("username"));
+username.SendKeys("john.doe");
+username.SendKeys(Keys.Tab); // Moves to next field
+PRESS BACKSPACE:
+element.SendKeys(Keys.Backspace);
+Example:
+IWebElement textBox = driver.FindElement(By.Id("text"));
+textBox.SendKeys("Hello World");
+textBox.SendKeys(Keys.Backspace); // Deletes 'd'
+CTRL + A (Select All):
+element.SendKeys(Keys.Control + "a");
+Example:
+IWebElement editor = driver.FindElement(By.Id("editor"));
+editor.SendKeys("This is sample text");
+editor.SendKeys(Keys.Control + "a"); // Selects all
+CTRL + C (Copy):
+element.SendKeys(Keys.Control + "c");
+Example:
+IWebElement source = driver.FindElement(By.Id("sourceText"));
+source.SendKeys(Keys.Control + "a");
+source.SendKeys(Keys.Control + "c");
+CTRL + V (Paste):
+element.SendKeys(Keys.Control + "v");
+Example:
+IWebElement target = driver.FindElement(By.Id("targetText"));
+target.SendKeys(Keys.Control + "v");
+================================================================================
+SECTION 18: TABLE HANDLING
+GET TABLE DATA:
+Example:
+<table id="customerTable">
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+    </tr>
+    <tr>
+        <td>John</td>
+        <td>john@example.com</td>
+    </tr>
+    <tr>
+        <td>Jane</td>
+        <td>jane@example.com</td>
+    </tr>
+</table>
+// Get all rows
+IList<IWebElement> rows = driver.FindElements(By.XPath("//table[@id='customerTable']//tr"));
+Console.WriteLine("Total Rows: " + rows.Count);
+// Get all cells in first row
+IList<IWebElement> cells = driver.FindElements(By.XPath("//table[@id='customerTable']//tr[1]//td"));
+// Iterate through table
+for(int i = 1; i <= rows.Count; i++)
+{
+IList<IWebElement> cols = driver.FindElements(By.XPath("//table[@id='customerTable']//tr[" + i + "]//td"));
+foreach(IWebElement cell in cols)
+{
+Console.Write(cell.Text + "\t");
+}
+Console.WriteLine();
+}
+GET SPECIFIC CELL DATA:
+IWebElement cell = driver.FindElement(By.XPath("//table[@id='customerTable']//tr[2]//td[1]"));
+string cellData = cell.Text;
+Example:
+// Get data from 2nd row, 1st column
+IWebElement cell = driver.FindElement(By.XPath("//table[@id='customerTable']//tr[2]//td[1]"));
+Console.WriteLine("Cell Data: " + cell.Text); // Prints: John
+CLICK ELEMENT IN TABLE:
+IWebElement element = driver.FindElement(By.XPath("//table[@id='customerTable']//tr[2]//td[3]//button"));
+element.Click();
+Example:
+// Click delete button in 3rd row
+IWebElement deleteBtn = driver.FindElement(By.XPath("//table[@id='customerTable']//tr[3]//button[@class='delete']"));
+deleteBtn.Click();
+================================================================================
+SECTION 19: CHROMEOPTIONS & BROWSER PREFERENCES
+DISABLE NOTIFICATIONS:
+
+ChromeOptions options = new ChromeOptions();
+options.AddArgument("--disable-notifications");
+IWebDriver driver = new ChromeDriver(options);
+HEADLESS MODE:
+ChromeOptions options = new ChromeOptions();
+options.AddArgument("--headless");
+IWebDriver driver = new ChromeDriver(options);
+INCOGNITO MODE:
+ChromeOptions options = new ChromeOptions();
+options.AddArgument("--incognito");
+IWebDriver driver = new ChromeDriver(options);
+SET DOWNLOAD DIRECTORY:
+ChromeOptions options = new ChromeOptions();
+options.AddUserProfilePreference("download.default_directory", "C:\Downloads");
+options.AddUserProfilePreference("download.prompt_for_download", false);
+IWebDriver driver = new ChromeDriver(options);
+DISABLE IMAGES:
+ChromeOptions options = new ChromeOptions();
+options.AddUserProfilePreference("profile.managed_default_content_settings.images", 2);
+IWebDriver driver = new ChromeDriver(options);
+SET USER AGENT:
+ChromeOptions options = new ChromeOptions();
+options.AddArgument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
+IWebDriver driver = new ChromeDriver(options);
+IGNORE SSL ERRORS:
+ChromeOptions options = new ChromeOptions();
+options.AcceptInsecureCertificates = true;
+IWebDriver driver = new ChromeDriver(options);
+START MAXIMIZED:
+ChromeOptions options = new ChromeOptions();
+options.AddArgument("--start-maximized");
+IWebDriver driver = new ChromeDriver(options);
+DISABLE EXTENSIONS:
+ChromeOptions options = new ChromeOptions();
+options.AddArgument("--disable-extensions");
+IWebDriver driver = new ChromeDriver(options);
+================================================================================
+SECTION 20: EXCEPTION HANDLING
+COMMON SELENIUM EXCEPTIONS:
+NoSuchElementException:
+Element not found on the page
+try
+{
+IWebElement element = driver.FindElement(By.Id("nonExistent"));
+}
+catch(NoSuchElementException e)
+{
+Console.WriteLine("Element not found: " + e.Message);
+}
+StaleElementReferenceException:
+Element is no longer attached to DOM
+try
+{
+IWebElement element = driver.FindElement(By.Id("dynamic"));
+driver.Navigate().Refresh();
+element.Click(); // Throws exception
+}
+catch(StaleElementReferenceException e)
+{
+Console.WriteLine("Element is stale: " + e.Message);
+// Re-find the element
+element = driver.FindElement(By.Id("dynamic"));
+element.Click();
+}
+ElementNotVisibleException:
+Element is present but not visible
+try
+{
+IWebElement element = driver.FindElement(By.Id("hidden"));
+element.Click();
+}
+catch(ElementNotVisibleException e)
+{
+Console.WriteLine("Element not visible: " + e.Message);
+}
+ElementNotInteractableException:
+Element is present but cannot be interacted with
+try
+{
+IWebElement element = driver.FindElement(By.Id("disabled"));
+element.Click();
+}
+catch(ElementNotInteractableException e)
+{
+Console.WriteLine("Element not interactable: " + e.Message);
+}
+TimeoutException:
+Wait timeout exceeded
+try
+{
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+IWebElement element = wait.Until(ExpectedConditions.ElementIsVisible(By.Id("slow")));
+}
+catch(TimeoutException e)
+{
+Console.WriteLine("Timeout occurred: " + e.Message);
+}
+NoSuchWindowException:
+Window/tab not found
+try
+{
+driver.SwitchTo().Window("nonExistentWindow");
+}
+catch(NoSuchWindowException e)
+{
+Console.WriteLine("Window not found: " + e.Message);
+}
+NoAlertPresentException:
+No alert is present
+try
+{
+IAlert alert = driver.SwitchTo().Alert();
+}
+catch(NoAlertPresentException e)
+{
+Console.WriteLine("No alert present: " + e.Message);
+}
+================================================================================
+SECTION 21: BEST PRACTICES & TIPS
+
+ALWAYS USE EXPLICIT WAITS OVER IMPLICIT WAITS
+
+More flexible and reliable
+Better control over specific conditions
+
+
+USE PAGE OBJECT MODEL (POM)
+
+Separates page elements from test logic
+Improves maintainability
+
+Example:
+public class LoginPage
+{
+private IWebDriver driver;
+public LoginPage(IWebDriver driver)
+{
+    this.driver = driver;
+}
+
+IWebElement UsernameField => driver.FindElement(By.Id("username"));
+IWebElement PasswordField => driver.FindElement(By.Id("password"));
+IWebElement LoginButton => driver.FindElement(By.Id("login"));
+
+public void Login(string username, string password)
+{
+    UsernameField.SendKeys(username);
+    PasswordField.SendKeys(password);
+    LoginButton.Click();
+}
+}
+USE CSS SELECTORS OVER XPATH (Generally Faster)
+
+CSS is typically faster than XPath
+XPath is more powerful for complex queries
+
+
+CLOSE AND QUIT PROPERLY
+
+Use driver.Close() to close current window
+Use driver.Quit() to close all windows and end session
+
+
+HANDLE EXCEPTIONS PROPERLY
+
+Always use try-catch for critical operations
+Take screenshots on failures
+
+
+AVOID THREAD.SLEEP
+
+Use explicit waits instead
+More reliable and efficient
+
+
+USE RELATIVE XPATHS
+
+Avoid absolute XPaths (brittle)
+Use relative XPaths for flexibility
+
+
+UNIQUE LOCATORS
+
+Prefer ID over other locators
+Use unique and stable locators
+
+
+CLEAN UP RESOURCES
+
+Always quit driver in finally block or use using statement
+
+Example:
+IWebDriver driver = null;
+try
+{
+driver = new ChromeDriver();
+// Test code
+}
+finally
+{
+driver?.Quit();
+}
+PARAMETERIZE TEST DATA
+
+Don't hardcode test data
+Use configuration files or data providers
+
+
+
+================================================================================
+SECTION 22: COMPLETE EXAMPLE TEST
+COMPLETE LOGIN TEST EXAMPLE:
+using OpenQA.Selenium;
+using OpenQA.Selenium.Chrome;
+using OpenQA.Selenium.Support.UI;
+using System;
+namespace SeleniumDemo
+{
+class LoginTest
+{
+static void Main(string[] args)
+{
+IWebDriver driver = null;
+        try
+        {
+            // Initialize driver
+            ChromeOptions options = new ChromeOptions();
+            options.AddArgument("--start-maximized");
+            driver = new ChromeDriver(options);
+            
+            // Implicit wait
+            driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(10);
+            
+            // Navigate to application
+            driver.Navigate().GoToUrl("https://example.com/login");
+            
+            // Verify page title
+            string expectedTitle = "Login - Example App";
+            string actualTitle = driver.Title;
+            
+            if(actualTitle.Equals(expectedTitle))
+            {
+                Console.WriteLine("Title verification passed");
+            }
+            else
+            {
+                Console.WriteLine("Title verification failed");
+            }
+            
+            // Find and interact with elements
+            IWebElement username = driver.FindElement(By.Id("username"));
+            IWebElement password = driver.FindElement(By.Id("password"));
+            IWebElement loginBtn = driver.FindElement(By.Id("loginButton"));
+            
+            // Enter credentials
+            username.SendKeys("testuser@example.com");
+            password.SendKeys("password123");
+            
+            // Click login
+            loginBtn.Click();
+            
+            // Explicit wait for dashboard
+            WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+            IWebElement dashboard = wait.Until(ExpectedConditions.ElementIsVisible(By.Id("dashboard")));
+            
+            // Verify login success
+            if(dashboard.Displayed)
+            {
+                Console.WriteLine("Login successful!");
+            }
+            
+            // Take screenshot
+            Screenshot ss = ((ITakesScreenshot)driver).GetScreenshot();
+            ss.SaveAsFile("C:\\Screenshots\\login_success.png", ScreenshotImageFormat.Png);
+            
+            // Get user profile name
+            IWebElement profileName = driver.FindElement(By.Id("userName"));
+            Console.WriteLine("Logged in as: " + profileName.Text);
+            
+            // Logout
+            IWebElement logoutBtn = driver.FindElement(By.Id("logout"));
+            logoutBtn.Click();
+            
+            // Verify logout
+            wait.Until(ExpectedConditions.UrlContains("login"));
+            Console.WriteLine("Logout successful!");
+        }
+        catch(NoSuchElementException e)
+        {
+            Console.WriteLine("Element not found: " + e.Message);
+            Screenshot ss = ((ITakesScreenshot)driver).GetScreenshot();
+            ss.SaveAsFile("C:\\Screenshots\\error.png", ScreenshotImageFormat.Png);
+        }
+        catch(Exception e)
+        {
+            Console.WriteLine("Error occurred: " + e.Message);
+        }
+        finally
+        {
+            // Cleanup
+            if(driver != null)
+            {
+                driver.Quit();
+                Console.WriteLine("Browser closed");
+            }
+        }
+        
+        Console.ReadLine();
+    }
+}
+}
+================================================================================
+SECTION 23: NUNIT INTEGRATION
+NUNIT TEST EXAMPLE:
+Install-Package NUnit
+Install-Package NUnit3TestAdapter
+Install-Package Selenium.WebDriver
+Install-Package Selenium.WebDriver.ChromeDriver
+using NUnit.Framework;
+using OpenQA.Selenium;
+using OpenQA.Selenium.Chrome;
+namespace SeleniumNUnitTests
+{
+[TestFixture]
+public class LoginTests
+{
+IWebDriver driver;
+    [SetUp]
+    public void Setup()
+    {
+        driver = new ChromeDriver();
+        driver.Manage().Window.Maximize();
+        driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(10);
+        driver.Navigate().GoToUrl("https://example.com/login");
+    }
+    
+    [Test]
+    public void ValidLoginTest()
+    {
+        driver.FindElement(By.Id("username")).SendKeys("testuser");
+        driver.FindElement(By.Id("password")).SendKeys("password123");
+        driver.FindElement(By.Id("loginButton")).Click();
+        
+        Assert.IsTrue(driver.Url.Contains("dashboard"), "Login failed");
+    }
+    
+    [Test]
+    public void InvalidLoginTest()
+    {
+        driver.FindElement(By.Id("username")).SendKeys("invalid");
+        driver.FindElement(By.Id("password")).SendKeys("wrongpass");
+        driver.FindElement(By.Id("loginButton")).Click();
+        
+        IWebElement errorMsg = driver.FindElement(By.Id("errorMessage"));
+        Assert.IsTrue(errorMsg.Displayed, "Error message not shown");
+    }
+    
+    [TearDown]
+    public void Cleanup()
+    {
+        if(driver != null)
+        {
+            driver.Quit();
+        }
+    }
+}
+}
+================================================================================
+SECTION 24: USEFUL KEYBOARD SHORTCUTS
+Keys.Enter          - Enter key
+Keys.Tab            - Tab key
+Keys.Backspace      - Backspace
+Keys.Delete         - Delete
+Keys.Escape         - Escape
+Keys.Space          - Space bar
+Keys.Control        - Control key
+Keys.Shift          - Shift key
+Keys.Alt            - Alt key
+Keys.ArrowDown      - Down arrow
+Keys.ArrowUp        - Up arrow
+Keys.ArrowLeft      - Left arrow
+Keys.ArrowRight     - Right arrow
+Keys.Home           - Home key
+Keys.End            - End key
+Keys.PageUp         - Page Up
+Keys.PageDown       - Page Down
+Keys.F1 to Keys.F12 - Function keys
+================================================================================
+SECTION 25: QUICK REFERENCE CHEAT SHEET
+DRIVER INITIALIZATION:
+IWebDriver driver = new ChromeDriver();
+NAVIGATION:
+driver.Navigate().GoToUrl("url");
+driver.Navigate().Back();
+driver.Navigate().Forward();
+driver.Navigate().Refresh();
+LOCATORS:
+By.Id("id")
+By.Name("name")
+By.ClassName("class")
+By.TagName("tag")
+By.LinkText("text")
+By.PartialLinkText("text")
+By.CssSelector("css")
+By.XPath("xpath")
+ELEMENT INTERACTION:
+element.Click();
+element.SendKeys("text");
+element.Clear();
+element.Submit();
+ELEMENT PROPERTIES:
+element.Text
+element.Displayed
+element.Enabled
+element.Selected
+element.GetAttribute("attr")
+element.GetCssValue("property")
+WAITS:
+driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(10);
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+wait.Until(ExpectedConditions.ElementIsVisible(By.Id("id")));
+ALERTS:
+IAlert alert = driver.SwitchTo().Alert();
+alert.Accept();
+alert.Dismiss();
+alert.SendKeys("text");
+DROPDOWN:
+SelectElement select = new SelectElement(element);
+select.SelectByText("text");
+select.SelectByValue("value");
+select.SelectByIndex(0);
+SCREENSHOT:
+Screenshot ss = ((ITakesScreenshot)driver).GetScreenshot();
+ss.SaveAsFile("path.png", ScreenshotImageFormat.Png);
+CLEANUP:
+driver.Close();
+driver.Quit();
+================================================================================
+END OF SELENIUM C# NOTES

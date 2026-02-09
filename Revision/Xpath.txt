@@ -1,0 +1,18 @@
+https://www.tutorialspoint.com/selenium/practice/broken-links.php
+
+//td[contains(text(),'Vega')]
+
+https://www.tutorialspoint.com/selenium/practice/webtables.php
+
+//td[contains(text(),'Vega')]//parent::td//following-sibling::td
+//td[contains(text(),'Vega')]//parent::td//preceding-sibling::td
+
+
+https://www.tutorialspoint.com/selenium/practice/radio-button.php
+//label[contains(text(),'Yes')]//preceding::input
+
+//*[contains(text(),' Buttons')]
+
+Not contains
+
+//div[@id='SIvCob']//a[not(contains(text(),'मराठी'))]

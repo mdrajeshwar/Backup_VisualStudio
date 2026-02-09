@@ -1,0 +1,148 @@
+SQL 
+
+SQL Interview Cheat Sheet
+
+1. Basic Queries
+
+Select all records from a table:
+
+SELECT * FROM employees;
+
+Select specific columns:
+
+SELECT first_name, last_name FROM employees;
+
+Filter records with WHERE:
+
+SELECT * FROM employees WHERE department = 'IT';
+
+Sort results:
+
+SELECT * FROM employees ORDER BY salary DESC;
+
+2. Joins
+
+Inner Join:
+
+SELECT e.name, d.department_name
+FROM employees e
+INNER JOIN departments d ON e.dept_id = d.id;
+
+Left Join:
+
+SELECT e.name, d.department_name
+FROM employees e
+LEFT JOIN departments d ON e.dept_id = d.id;
+
+Full Join:
+
+SELECT e.name, d.department_name
+FROM employees e
+FULL OUTER JOIN departments d ON e.dept_id = d.id;
+
+3. Aggregations
+
+Count employees per department:
+
+SELECT department, COUNT(*)
+FROM employees
+GROUP BY department;
+
+Average salary:
+
+SELECT AVG(salary) FROM employees;
+
+Highest salary:
+
+SELECT MAX(salary) FROM employees;
+
+4. Subqueries
+
+Second highest salary:
+
+SELECT MAX(salary)
+FROM employees
+WHERE salary < (SELECT MAX(salary) FROM employees);
+
+Employees earning above average:
+
+SELECT *
+FROM employees
+WHERE salary > (SELECT AVG(salary) FROM employees);
+
+5. Window Functions
+
+Row Number:
+
+SELECT name, salary,
+ROW_NUMBER() OVER (ORDER BY salary DESC) AS row_num
+FROM employees;
+
+Rank:
+
+SELECT name, salary,
+RANK() OVER (ORDER BY salary DESC) AS rank
+FROM employees;
+
+6. Transactions
+
+Start, Commit, Rollback:
+
+BEGIN TRANSACTION;
+UPDATE employees SET salary = salary * 1.1 WHERE department = 'IT';
+COMMIT;
+-- or ROLLBACK;
+
+7. Constraints
+
+Create table with constraints:
+
+CREATE TABLE employees (
+    id INT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE,
+    salary DECIMAL(10,2) CHECK (salary > 0)
+);
+
+8. Indexes
+
+Create index:
+
+CREATE INDEX idx_salary ON employees(salary);
+
+Drop index:
+
+DROP INDEX idx_salary;
+
+9. Common Interview Scenarios
+
+Find duplicates:
+
+SELECT email, COUNT(*)
+FROM employees
+GROUP BY email
+HAVING COUNT(*) > 1;
+
+Delete duplicates (keep one):
+
+DELETE FROM employees
+WHERE id NOT IN (
+    SELECT MIN(id)
+    FROM employees
+    GROUP BY email
+);
+
+Find employees without department:
+
+SELECT * FROM employees WHERE dept_id IS NULL;
+
+10. Useful Functions
+
+String functions:
+
+SELECT UPPER(name), LOWER(name), LENGTH(name) FROM employees;
+
+Date functions:
+
+SELECT GETDATE();
+SELECT DATEPART(year, hire_date) FROM employees;

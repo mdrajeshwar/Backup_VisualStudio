@@ -1,0 +1,979 @@
+# SELENIUM WITH C# AND SPECFLOW INTERVIEW NOTES
+================================================================================
+
+TABLE OF CONTENTS
+-----------------
+1. Basic Selenium with C# Questions
+2. SpecFlow Framework Questions
+3. SpecFlow Hooks
+4. Advanced SpecFlow Concepts
+5. Data-Driven Testing in SpecFlow
+6. Handling Dynamic Elements
+7. Tags in SpecFlow
+8. Common Interview Scenarios
+9. Best Practices
+
+================================================================================
+1. BASIC SELENIUM WITH C# QUESTIONS
+================================================================================
+
+Q: What is Selenium WebDriver and how do you initialize it in C#?
+------------------------------------------------------------------
+Answer:
+Selenium WebDriver is a web automation tool that allows you to programmatically 
+control web browsers. It provides APIs to interact with web elements.
+
+Example:
+--------
+using OpenQA.Selenium;
+using OpenQA.Selenium.Chrome;
+
+// Initialize Chrome driver
+IWebDriver driver = new ChromeDriver();
+driver.Navigate().GoToUrl("https://www.example.com");
+driver.Manage().Window.Maximize();
+
+
+Q: What are the different types of locators in Selenium?
+---------------------------------------------------------
+Answer:
+Selenium provides 8 types of locators:
+- ID
+- Name
+- ClassName
+- TagName
+- LinkText
+- PartialLinkText
+- CSS Selector
+- XPath
+
+Example:
+--------
+// By ID
+IWebElement element = driver.FindElement(By.Id("username"));
+
+// By Name
+IWebElement element = driver.FindElement(By.Name("email"));
+
+// By CSS Selector
+IWebElement element = driver.FindElement(By.CssSelector(".login-button"));
+
+// By XPath
+IWebElement element = driver.FindElement(By.XPath("//input[@id='password']"));
+
+
+Q: How do you handle waits in Selenium C#?
+-------------------------------------------
+Answer:
+There are three types of waits: Implicit Wait, Explicit Wait, and Fluent Wait.
+
+Example:
+--------
+// Implicit Wait
+driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(10);
+
+// Explicit Wait
+WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+IWebElement element = wait.Until(SeleniumExtras.WaitHelpers.ExpectedConditions
+    .ElementIsVisible(By.Id("submitButton")));
+
+// Fluent Wait
+DefaultWait<IWebDriver> fluentWait = new DefaultWait<IWebDriver>(driver);
+fluentWait.Timeout = TimeSpan.FromSeconds(10);
+fluentWait.PollingInterval = TimeSpan.FromMilliseconds(250);
+fluentWait.IgnoreExceptionTypes(typeof(NoSuchElementException));
+IWebElement element = fluentWait.Until(d => d.FindElement(By.Id("dynamicElement")));
+
+
+================================================================================
+2. SPECFLOW FRAMEWORK QUESTIONS
+================================================================================
+
+Q: What is SpecFlow and what is BDD?
+-------------------------------------
+Answer:
+SpecFlow is a BDD (Behavior Driven Development) framework for .NET that allows 
+you to define application behavior in plain English using Gherkin syntax. BDD 
+focuses on defining system behavior from the user's perspective.
+
+Key Components:
+- Feature Files (.feature) - Written in Gherkin
+- Step Definitions - C# code that implements Gherkin steps
+- Hooks - Methods that run at specific points in test execution
+
+
+Q: What is the structure of a Feature file in SpecFlow?
+--------------------------------------------------------
+Answer:
+A feature file contains scenarios written in Gherkin syntax with 
+Given-When-Then steps.
+
+Example:
+--------
+Feature: User Login
+  As a registered user
+  I want to log into the application
+  So that I can access my account
+
+  Scenario: Successful login with valid credentials
+    Given I am on the login page
+    When I enter username "testuser@example.com"
+    And I enter password "Test@123"
+    And I click the login button
+    Then I should be redirected to the dashboard
+    And I should see welcome message "Welcome, Test User"
+
+  Scenario Outline: Login with invalid credentials
+    Given I am on the login page
+    When I enter username "<username>"
+    And I enter password "<password>"
+    And I click the login button
+    Then I should see error message "<error>"
+
+    Examples:
+      | username          | password  | error                    |
+      | invalid@test.com  | wrong123  | Invalid credentials      |
+      | test@example.com  |           | Password is required     |
+
+
+Q: How do you write Step Definitions in SpecFlow?
+--------------------------------------------------
+Answer:
+Step definitions are C# methods decorated with [Given], [When], [Then] 
+attributes that match the Gherkin steps.
+
+Example:
+--------
+using OpenQA.Selenium;
+using TechTalk.SpecFlow;
+using NUnit.Framework;
+
+[Binding]
+public class LoginSteps
+{
+    private IWebDriver driver;
+    private ScenarioContext scenarioContext;
+
+    public LoginSteps(ScenarioContext context)
+    {
+        this.scenarioContext = context;
+        this.driver = (IWebDriver)context["WebDriver"];
+    }
+
+    [Given(@"I am on the login page")]
+    public void GivenIAmOnTheLoginPage()
+    {
+        driver.Navigate().GoToUrl("https://example.com/login");
+    }
+
+    [When(@"I enter username ""(.*)""")]
+    public void WhenIEnterUsername(string username)
+    {
+        IWebElement usernameField = driver.FindElement(By.Id("username"));
+        usernameField.SendKeys(username);
+    }
+
+    [When(@"I enter password ""(.*)""")]
+    public void WhenIEnterPassword(string password)
+    {
+        IWebElement passwordField = driver.FindElement(By.Id("password"));
+        passwordField.SendKeys(password);
+    }
+
+    [When(@"I click the login button")]
+    public void WhenIClickTheLoginButton()
+    {
+        IWebElement loginButton = driver.FindElement(By.CssSelector("button[type='submit']"));
+        loginButton.Click();
+    }
+
+    [Then(@"I should be redirected to the dashboard")]
+    public void ThenIShouldBeRedirectedToTheDashboard()
+    {
+        WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+        wait.Until(d => d.Url.Contains("/dashboard"));
+        Assert.That(driver.Url, Does.Contain("/dashboard"));
+    }
+
+    [Then(@"I should see welcome message ""(.*)""")]
+    public void ThenIShouldSeeWelcomeMessage(string expectedMessage)
+    {
+        IWebElement welcomeMsg = driver.FindElement(By.ClassName("welcome-message"));
+        Assert.AreEqual(expectedMessage, welcomeMsg.Text);
+    }
+}
+
+
+================================================================================
+3. SPECFLOW HOOKS
+================================================================================
+
+Q: What are Hooks in SpecFlow and what types are available?
+------------------------------------------------------------
+Answer:
+Hooks are methods that run at specific points during test execution. They help 
+with setup and teardown operations.
+
+Types of Hooks:
+- BeforeTestRun / AfterTestRun
+- BeforeFeature / AfterFeature
+- BeforeScenario / AfterScenario
+- BeforeStep / AfterStep
+
+Example:
+--------
+using OpenQA.Selenium;
+using OpenQA.Selenium.Chrome;
+using TechTalk.SpecFlow;
+
+[Binding]
+public class Hooks
+{
+    private ScenarioContext scenarioContext;
+
+    public Hooks(ScenarioContext context)
+    {
+        this.scenarioContext = context;
+    }
+
+    [BeforeScenario]
+    public void BeforeScenario()
+    {
+        IWebDriver driver = new ChromeDriver();
+        driver.Manage().Window.Maximize();
+        driver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(10);
+        scenarioContext["WebDriver"] = driver;
+    }
+
+    [AfterScenario]
+    public void AfterScenario()
+    {
+        IWebDriver driver = (IWebDriver)scenarioContext["WebDriver"];
+        
+        // Take screenshot if scenario fails
+        if (scenarioContext.TestError != null)
+        {
+            TakeScreenshot(driver, scenarioContext.ScenarioInfo.Title);
+        }
+        
+        driver.Quit();
+        driver.Dispose();
+    }
+
+    [BeforeFeature]
+    public static void BeforeFeature(FeatureContext featureContext)
+    {
+        Console.WriteLine($"Starting feature: {featureContext.FeatureInfo.Title}");
+    }
+
+    [AfterStep]
+    public void AfterStep()
+    {
+        if (scenarioContext.TestError != null)
+        {
+            IWebDriver driver = (IWebDriver)scenarioContext["WebDriver"];
+            TakeScreenshot(driver, scenarioContext.StepContext.StepInfo.Text);
+        }
+    }
+
+    private void TakeScreenshot(IWebDriver driver, string scenarioName)
+    {
+        Screenshot screenshot = ((ITakesScreenshot)driver).GetScreenshot();
+        string fileName = $"{scenarioName}_{DateTime.Now:yyyyMMdd_HHmmss}.png";
+        screenshot.SaveAsFile(fileName, ScreenshotImageFormat.Png);
+    }
+}
+
+
+================================================================================
+4. ADVANCED SPECFLOW CONCEPTS
+================================================================================
+
+Q: What is ScenarioContext and FeatureContext in SpecFlow?
+-----------------------------------------------------------
+Answer:
+- ScenarioContext: Stores data that is specific to a scenario and is shared 
+  across step definitions within that scenario
+- FeatureContext: Stores data that is shared across all scenarios within 
+  a feature
+
+Example:
+--------
+[Binding]
+public class SharedDataSteps
+{
+    private ScenarioContext scenarioContext;
+    private FeatureContext featureContext;
+
+    public SharedDataSteps(ScenarioContext sContext, FeatureContext fContext)
+    {
+        this.scenarioContext = sContext;
+        this.featureContext = fContext;
+    }
+
+    [When(@"I save user details")]
+    public void WhenISaveUserDetails()
+    {
+        var user = new User { Name = "John", Email = "john@test.com" };
+        scenarioContext["CurrentUser"] = user;
+        scenarioContext.Set(user, "UserObject"); // Alternative way
+    }
+
+    [Then(@"I should retrieve saved user details")]
+    public void ThenIShouldRetrieveSavedUserDetails()
+    {
+        var user = scenarioContext.Get<User>("UserObject");
+        Assert.IsNotNull(user);
+        Assert.AreEqual("John", user.Name);
+    }
+}
+
+
+Q: How do you implement Page Object Model with SpecFlow?
+---------------------------------------------------------
+Answer:
+Page Object Model is a design pattern that creates object repository for 
+web elements.
+
+Example - Page Object:
+----------------------
+public class LoginPage
+{
+    private IWebDriver driver;
+
+    public LoginPage(IWebDriver driver)
+    {
+        this.driver = driver;
+        PageFactory.InitElements(driver, this);
+    }
+
+    [FindsBy(How = How.Id, Using = "username")]
+    public IWebElement UsernameField { get; set; }
+
+    [FindsBy(How = How.Id, Using = "password")]
+    public IWebElement PasswordField { get; set; }
+
+    [FindsBy(How = How.CssSelector, Using = "button[type='submit']")]
+    public IWebElement LoginButton { get; set; }
+
+    [FindsBy(How = How.ClassName, Using = "error-message")]
+    public IWebElement ErrorMessage { get; set; }
+
+    public void NavigateToLoginPage()
+    {
+        driver.Navigate().GoToUrl("https://example.com/login");
+    }
+
+    public void EnterCredentials(string username, string password)
+    {
+        UsernameField.Clear();
+        UsernameField.SendKeys(username);
+        PasswordField.Clear();
+        PasswordField.SendKeys(password);
+    }
+
+    public void ClickLogin()
+    {
+        LoginButton.Click();
+    }
+
+    public string GetErrorMessage()
+    {
+        return ErrorMessage.Text;
+    }
+}
+
+
+Step Definition using POM:
+--------------------------
+[Binding]
+public class LoginStepsWithPOM
+{
+    private IWebDriver driver;
+    private LoginPage loginPage;
+    private ScenarioContext scenarioContext;
+
+    public LoginStepsWithPOM(ScenarioContext context)
+    {
+        this.scenarioContext = context;
+        this.driver = (IWebDriver)context["WebDriver"];
+        this.loginPage = new LoginPage(driver);
+    }
+
+    [Given(@"I am on the login page")]
+    public void GivenIAmOnTheLoginPage()
+    {
+        loginPage.NavigateToLoginPage();
+    }
+
+    [When(@"I login with username ""(.*)"" and password ""(.*)""")]
+    public void WhenILoginWithCredentials(string username, string password)
+    {
+        loginPage.EnterCredentials(username, password);
+        loginPage.ClickLogin();
+    }
+
+    [Then(@"I should see error message ""(.*)""")]
+    public void ThenIShouldSeeErrorMessage(string expectedError)
+    {
+        Assert.AreEqual(expectedError, loginPage.GetErrorMessage());
+    }
+}
+
+
+================================================================================
+5. DATA-DRIVEN TESTING IN SPECFLOW
+================================================================================
+
+Q: How do you implement data-driven testing in SpecFlow?
+---------------------------------------------------------
+Answer:
+SpecFlow supports data-driven testing through Scenario Outlines and 
+Examples tables.
+
+Example - Feature File:
+-----------------------
+Feature: Search Functionality
+
+  Scenario Outline: Search with different keywords
+    Given I am on the search page
+    When I search for "<keyword>"
+    Then I should see "<resultCount>" results
+    And the results should contain "<expectedText>"
+
+    Examples:
+      | keyword   | resultCount | expectedText |
+      | Selenium  | 10          | automation   |
+      | SpecFlow  | 5           | BDD          |
+      | C#        | 15          | programming  |
+
+
+Step Definition:
+----------------
+[Binding]
+public class SearchSteps
+{
+    private IWebDriver driver;
+
+    public SearchSteps(ScenarioContext context)
+    {
+        this.driver = (IWebDriver)context["WebDriver"];
+    }
+
+    [When(@"I search for ""(.*)""")]
+    public void WhenISearchFor(string keyword)
+    {
+        IWebElement searchBox = driver.FindElement(By.Name("q"));
+        searchBox.SendKeys(keyword);
+        searchBox.SendKeys(Keys.Enter);
+    }
+
+    [Then(@"I should see ""(.*)"" results")]
+    public void ThenIShouldSeeResults(string expectedCount)
+    {
+        WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+        wait.Until(d => d.FindElements(By.CssSelector(".result-item")).Count > 0);
+        
+        var results = driver.FindElements(By.CssSelector(".result-item"));
+        Assert.AreEqual(int.Parse(expectedCount), results.Count);
+    }
+}
+
+
+================================================================================
+6. HANDLING DYNAMIC ELEMENTS
+================================================================================
+
+Q: How do you handle dynamic elements in Selenium with C#?
+-----------------------------------------------------------
+Answer:
+Use explicit waits with expected conditions to handle dynamic elements.
+
+Example:
+--------
+[When(@"I wait for the modal to appear")]
+public void WhenIWaitForModalToAppear()
+{
+    WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(15));
+    
+    // Wait for element to be visible
+    IWebElement modal = wait.Until(SeleniumExtras.WaitHelpers
+        .ExpectedConditions.ElementIsVisible(By.Id("dynamicModal")));
+    
+    // Wait for element to be clickable
+    IWebElement button = wait.Until(SeleniumExtras.WaitHelpers
+        .ExpectedConditions.ElementToBeClickable(By.CssSelector(".confirm-button")));
+    
+    button.Click();
+}
+
+[Then(@"I verify the dynamic content loads")]
+public void ThenIVerifyDynamicContentLoads()
+{
+    WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+    
+    // Wait until text is present
+    bool isTextPresent = wait.Until(SeleniumExtras.WaitHelpers
+        .ExpectedConditions.TextToBePresentInElementLocated(
+            By.Id("message"), "Content loaded successfully"));
+    
+    Assert.IsTrue(isTextPresent);
+}
+
+
+================================================================================
+7. TAGS IN SPECFLOW
+================================================================================
+
+Q: What are Tags in SpecFlow and how are they used?
+----------------------------------------------------
+Answer:
+Tags are markers (@tagname) that can be applied to features or scenarios to 
+categorize and filter tests.
+
+Example - Feature File:
+-----------------------
+@smoke @regression
+Feature: User Management
+
+  @critical @login
+  Scenario: Admin user login
+    Given I am on the admin login page
+    When I enter valid admin credentials
+    Then I should access admin dashboard
+
+  @payment @integration
+  Scenario: Process payment
+    Given I have items in cart
+    When I proceed to checkout
+    Then payment should be processed
+
+
+Running specific tags:
+----------------------
+# Run only smoke tests
+dotnet test --filter "Category=smoke"
+
+# Run tests with multiple tags
+dotnet test --filter "Category=smoke|Category=regression"
+
+# Exclude specific tags
+dotnet test --filter "Category!=integration"
+
+
+Using tags in hooks:
+--------------------
+[BeforeScenario("payment")]
+public void BeforePaymentScenario()
+{
+    // Setup payment gateway connection
+    Console.WriteLine("Setting up payment gateway for payment tests");
+}
+
+[AfterScenario("integration")]
+public void AfterIntegrationScenario()
+{
+    // Cleanup integration test data
+    Console.WriteLine("Cleaning up integration test data");
+}
+
+
+================================================================================
+8. COMMON INTERVIEW SCENARIOS
+================================================================================
+
+Q: How do you handle alerts and pop-ups in Selenium C#?
+--------------------------------------------------------
+Example:
+--------
+[When(@"I accept the alert")]
+public void WhenIAcceptTheAlert()
+{
+    IAlert alert = driver.SwitchTo().Alert();
+    Console.WriteLine($"Alert text: {alert.Text}");
+    alert.Accept();
+}
+
+[When(@"I dismiss the alert")]
+public void WhenIDismissTheAlert()
+{
+    IAlert alert = driver.SwitchTo().Alert();
+    alert.Dismiss();
+}
+
+[When(@"I enter ""(.*)"" in the prompt")]
+public void WhenIEnterInPrompt(string text)
+{
+    IAlert alert = driver.SwitchTo().Alert();
+    alert.SendKeys(text);
+    alert.Accept();
+}
+
+
+Q: How do you handle iframes in Selenium C#?
+---------------------------------------------
+Example:
+--------
+[When(@"I switch to iframe and interact")]
+public void WhenISwitchToIframe()
+{
+    // Switch by index
+    driver.SwitchTo().Frame(0);
+    
+    // Switch by name or ID
+    driver.SwitchTo().Frame("iframeName");
+    
+    // Switch by WebElement
+    IWebElement iframe = driver.FindElement(By.CssSelector("iframe.payment-frame"));
+    driver.SwitchTo().Frame(iframe);
+    
+    // Interact with elements inside iframe
+    IWebElement element = driver.FindElement(By.Id("elementInIframe"));
+    element.SendKeys("test");
+    
+    // Switch back to main content
+    driver.SwitchTo().DefaultContent();
+}
+
+
+Q: How do you handle dropdowns in Selenium C#?
+-----------------------------------------------
+Example:
+--------
+[When(@"I select option from dropdown")]
+public void WhenISelectOptionFromDropdown()
+{
+    IWebElement dropdown = driver.FindElement(By.Id("country"));
+    SelectElement select = new SelectElement(dropdown);
+    
+    // Select by visible text
+    select.SelectByText("United States");
+    
+    // Select by value
+    select.SelectByValue("us");
+    
+    // Select by index
+    select.SelectByIndex(1);
+    
+    // Get selected option
+    IWebElement selectedOption = select.SelectedOption;
+    Console.WriteLine($"Selected: {selectedOption.Text}");
+}
+
+
+Q: How do you handle multiple windows/tabs?
+--------------------------------------------
+Example:
+--------
+[When(@"I switch to new window")]
+public void WhenISwitchToNewWindow()
+{
+    // Store the current window handle
+    string mainWindow = driver.CurrentWindowHandle;
+    
+    // Get all window handles
+    var windows = driver.WindowHandles;
+    
+    // Switch to new window
+    foreach(string window in windows)
+    {
+        if(window != mainWindow)
+        {
+            driver.SwitchTo().Window(window);
+            break;
+        }
+    }
+    
+    // Perform actions in new window
+    Console.WriteLine($"New window title: {driver.Title}");
+    
+    // Close new window and switch back
+    driver.Close();
+    driver.SwitchTo().Window(mainWindow);
+}
+
+
+Q: How do you take screenshots in Selenium C#?
+-----------------------------------------------
+Example:
+--------
+[Then(@"I take a screenshot")]
+public void ThenITakeScreenshot()
+{
+    Screenshot screenshot = ((ITakesScreenshot)driver).GetScreenshot();
+    string fileName = $"Screenshot_{DateTime.Now:yyyyMMdd_HHmmss}.png";
+    string filePath = Path.Combine(Directory.GetCurrentDirectory(), fileName);
+    screenshot.SaveAsFile(filePath, ScreenshotImageFormat.Png);
+    Console.WriteLine($"Screenshot saved: {filePath}");
+}
+
+
+Q: How do you handle JavaScript execution in Selenium?
+-------------------------------------------------------
+Example:
+--------
+[When(@"I execute JavaScript")]
+public void WhenIExecuteJavaScript()
+{
+    IJavaScriptExecutor js = (IJavaScriptExecutor)driver;
+    
+    // Scroll to element
+    IWebElement element = driver.FindElement(By.Id("footer"));
+    js.ExecuteScript("arguments[0].scrollIntoView(true);", element);
+    
+    // Click using JavaScript
+    js.ExecuteScript("arguments[0].click();", element);
+    
+    // Get page title
+    string title = (string)js.ExecuteScript("return document.title;");
+    
+    // Highlight element
+    js.ExecuteScript("arguments[0].style.border='3px solid red'", element);
+}
+
+
+Q: How do you handle file uploads?
+-----------------------------------
+Example:
+--------
+[When(@"I upload a file")]
+public void WhenIUploadFile()
+{
+    string filePath = Path.Combine(Directory.GetCurrentDirectory(), "testfile.txt");
+    IWebElement uploadElement = driver.FindElement(By.Id("fileUpload"));
+    uploadElement.SendKeys(filePath);
+}
+
+
+Q: How do you perform mouse hover actions?
+-------------------------------------------
+Example:
+--------
+[When(@"I hover over element")]
+public void WhenIHoverOverElement()
+{
+    Actions actions = new Actions(driver);
+    IWebElement element = driver.FindElement(By.Id("menu"));
+    
+    // Hover over element
+    actions.MoveToElement(element).Perform();
+    
+    // Wait for submenu to appear
+    WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(5));
+    IWebElement submenu = wait.Until(d => d.FindElement(By.Id("submenu")));
+    submenu.Click();
+}
+
+
+Q: How do you perform drag and drop?
+-------------------------------------
+Example:
+--------
+[When(@"I drag and drop element")]
+public void WhenIDragAndDropElement()
+{
+    Actions actions = new Actions(driver);
+    IWebElement source = driver.FindElement(By.Id("draggable"));
+    IWebElement target = driver.FindElement(By.Id("droppable"));
+    
+    // Drag and drop
+    actions.DragAndDrop(source, target).Perform();
+    
+    // Alternative method
+    actions.ClickAndHold(source)
+           .MoveToElement(target)
+           .Release()
+           .Perform();
+}
+
+
+Q: How do you handle cookies?
+------------------------------
+Example:
+--------
+[When(@"I manage cookies")]
+public void WhenIManageCookies()
+{
+    // Add cookie
+    Cookie cookie = new Cookie("username", "testuser");
+    driver.Manage().Cookies.AddCookie(cookie);
+    
+    // Get cookie
+    Cookie retrievedCookie = driver.Manage().Cookies.GetCookieNamed("username");
+    Console.WriteLine($"Cookie value: {retrievedCookie.Value}");
+    
+    // Delete specific cookie
+    driver.Manage().Cookies.DeleteCookieNamed("username");
+    
+    // Delete all cookies
+    driver.Manage().Cookies.DeleteAllCookies();
+}
+
+
+================================================================================
+9. BEST PRACTICES
+================================================================================
+
+Key Best Practices for Selenium + SpecFlow:
+--------------------------------------------
+1. Use Page Object Model for better maintainability
+2. Keep Gherkin steps business-focused, not technical
+3. Use explicit waits instead of Thread.Sleep()
+4. Implement proper exception handling in step definitions
+5. Use ScenarioContext to share data between steps
+6. Create reusable step definitions
+7. Follow naming conventions for clarity
+8. Use tags effectively for test organization
+9. Implement proper reporting with screenshots on failure
+10. Keep step definitions simple and focused on one action
+
+Example of reusable steps:
+--------------------------
+[Binding]
+public class CommonSteps
+{
+    private IWebDriver driver;
+
+    public CommonSteps(ScenarioContext context)
+    {
+        this.driver = (IWebDriver)context["WebDriver"];
+    }
+
+    [Given(@"I navigate to ""(.*)""")]
+    public void GivenINavigateTo(string url)
+    {
+        driver.Navigate().GoToUrl(url);
+    }
+
+    [Then(@"the page title should be ""(.*)""")]
+    public void ThenPageTitleShouldBe(string expectedTitle)
+    {
+        Assert.AreEqual(expectedTitle, driver.Title);
+    }
+
+    [Then(@"element with id ""(.*)"" should be displayed")]
+    public void ThenElementShouldBeDisplayed(string elementId)
+    {
+        IWebElement element = driver.FindElement(By.Id(elementId));
+        Assert.IsTrue(element.Displayed);
+    }
+    
+    [Then(@"element with id ""(.*)"" should be enabled")]
+    public void ThenElementShouldBeEnabled(string elementId)
+    {
+        IWebElement element = driver.FindElement(By.Id(elementId));
+        Assert.IsTrue(element.Enabled);
+    }
+}
+
+
+Example of Exception Handling:
+-------------------------------
+[When(@"I click element safely")]
+public void WhenIClickElementSafely()
+{
+    try
+    {
+        WebDriverWait wait = new WebDriverWait(driver, TimeSpan.FromSeconds(10));
+        IWebElement element = wait.Until(ExpectedConditions.ElementToBeClickable(By.Id("button")));
+        element.Click();
+    }
+    catch (NoSuchElementException ex)
+    {
+        Console.WriteLine($"Element not found: {ex.Message}");
+        throw;
+    }
+    catch (ElementNotInteractableException ex)
+    {
+        Console.WriteLine($"Element not interactable: {ex.Message}");
+        throw;
+    }
+    catch (WebDriverException ex)
+    {
+        Console.WriteLine($"WebDriver error: {ex.Message}");
+        throw;
+    }
+}
+
+
+================================================================================
+IMPORTANT NUGET PACKAGES
+================================================================================
+
+Required NuGet Packages:
+------------------------
+- Selenium.WebDriver
+- Selenium.WebDriver.ChromeDriver (or other browser drivers)
+- Selenium.Support
+- SpecFlow
+- SpecFlow.NUnit (or SpecFlow.xUnit, SpecFlow.MsTest)
+- NUnit (or xUnit, MSTest)
+- NUnit3TestAdapter
+- DotNetSeleniumExtras.WaitHelpers
+- DotNetSeleniumExtras.PageObjects
+
+
+================================================================================
+COMMON INTERVIEW QUESTIONS - QUICK ANSWERS
+================================================================================
+
+Q: What is the difference between driver.Close() and driver.Quit()?
+--------------------------------------------------------------------
+A: driver.Close() closes the current browser window/tab
+   driver.Quit() closes all browser windows and ends the WebDriver session
+
+
+Q: What is the difference between Implicit and Explicit wait?
+--------------------------------------------------------------
+A: Implicit wait applies globally for all elements throughout the driver's life
+   Explicit wait applies to specific elements with specific conditions
+
+
+Q: How do you handle StaleElementReferenceException?
+-----------------------------------------------------
+A: Re-locate the element or use explicit wait with ExpectedConditions
+
+
+Q: What is the difference between findElement and findElements?
+----------------------------------------------------------------
+A: findElement returns single WebElement (throws exception if not found)
+   findElements returns List of WebElements (returns empty list if not found)
+
+
+Q: What test frameworks can be used with SpecFlow?
+---------------------------------------------------
+A: NUnit, xUnit, MSTest
+
+
+Q: What is the order of Hook execution in SpecFlow?
+----------------------------------------------------
+A: BeforeTestRun -> BeforeFeature -> BeforeScenario -> BeforeStep -> 
+   AfterStep -> AfterScenario -> AfterFeature -> AfterTestRun
+
+
+Q: How do you pass parameters in Gherkin steps?
+------------------------------------------------
+A: Using double quotes for strings, placeholders in Scenario Outline,
+   or data tables
+
+
+Q: What is the difference between Background and Scenario?
+-----------------------------------------------------------
+A: Background runs before each scenario in a feature
+   Scenario contains the actual test case
+
+
+Q: Can you have multiple When and Then in a scenario?
+------------------------------------------------------
+A: Yes, you can use And/But keywords to chain multiple steps
+
+
+Q: How do you run SpecFlow tests from command line?
+----------------------------------------------------
+A: dotnet test
+   dotnet test --filter "Category=smoke"
+
+
+================================================================================
+END OF NOTES
+================================================================================

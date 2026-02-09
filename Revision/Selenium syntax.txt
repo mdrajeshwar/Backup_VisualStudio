@@ -1,0 +1,45 @@
+Takes Screenshot
+
+Screenshot ss = ((ITakesScreenshot)driver).GetScreenshot();
+ss.SaveAsFile("Screenshot.png",ScreenshotImageFormat.png);
+
+===================================================================
+Handle windows 
+
+string CurrentWindow = driver.CurrentWindowHandle;
+var allWindows = driver.WindowHandles;
+driver.switchTo().window(allWindows[1]);
+
+==================================================================
+Alert
+
+IAlert alert = driver.SwitchTo().Alert();
+alert.Accept();   // OK
+alert.Dismiss();  // Cancel
+string msg = alert.Text;
+alert.SendKeys("input text");
+
+====================================================================
+KeyBoard Actions 
+using OpenQA.Selenium.Interactions;
+
+Actions actions = new Actions(driver);
+actions.MoveToElement(element).Click().Perform();
+actions.DoubleClick(element).Perform();
+actions.ContextClick(element).Perform();
+actions.SendKeys(Keys.Enter).Perform();
+
+====================================================================
+Dropdown
+
+using OpenQA.Selenium.Support.UI;
+
+SelectElement dropdown = new SelectElement(driver.FindElement(By.Id("country")));
+dropdown.SelectByText("India");
+dropdown.SelectByValue("IN");
+dropdown.SelectByIndex(2);
+
+===================================================================================
+
+
+

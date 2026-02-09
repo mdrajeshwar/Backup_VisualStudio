@@ -1,0 +1,29 @@
+Declarion of driver with initialization of multibrowser
+
+public class BrowserFactory
+
+public static IWebDriver LaunchBrowser(BrowserTye browserType)
+{
+	IWebDriver driver  = null;
+	switch(browserType)
+	{
+		case BrowserType.CHROME;
+			driver = new ChromeDriver;
+		case BrowserType.FIREFOX;
+			driver = new FrieFoxDriver;
+			break;
+	}
+	return driver;
+}
+
+public Enum BrowserType
+{
+	CHROME; 
+	FIREFOX;
+}
+
+calling from base calss
+if(driver==null)
+{ 
+driver = BrowserFactory.LaunchBrowser(BrowserType.CHROME);
+}

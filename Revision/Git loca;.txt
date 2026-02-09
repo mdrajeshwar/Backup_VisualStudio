@@ -1,0 +1,6 @@
+- git add → moves changes from Working Directory to Staging Area.
+- git commit → saves staged changes into the Local Repository.
+- git push → sends commits from Local Repository to Remote Repository.
+- git pull → fetches and merges changes from Remote Repository into Local Repository.
+- git clone → copies the entire Remote Repository to your local machine.
+- git checkout -- / git reset → undo changes in Working Directory or Staging Area.

@@ -1,0 +1,3 @@
+amazon footer Links
+//div[text() ='Get to Know Us']//..//ul//li
+
